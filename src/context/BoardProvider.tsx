@@ -12,6 +12,7 @@ export function BoardProvider({ children }: { children: React.ReactNode }) {
 
   async function fetchBoardsFromDB() {
     setLoading(true);
+    setError(null);
 
     try {
       const response = await fetchBoards();
