@@ -10,9 +10,10 @@ import { Toaster } from "./components/ui/toast.tsx";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <UsernameProvider>
+      <Toaster />
+
       <BoardProvider>
         <App />
-        <Toaster />
       </BoardProvider>
     </UsernameProvider>
   </StrictMode>,

@@ -1,19 +1,24 @@
+import type { Database } from "./database.types";
+
 export type TaskStatus = "todo" | "in-progress" | "done";
 
-export type Task = {
-  id: string;
-  title: string;
-  description: string;
-  userName: string;
-  status: TaskStatus;
-  deadline: string;
-};
+// export type Task = {
+//   id: string;
+//   title: string;
+//   description: string;
+//   userName: string;
+//   status: TaskStatus;
+//   deadline: string;
+// };
 
-export type Boards = {
-  id: string;
-  title: string;
-  tasks: Task[];
-};
+export type Task = Database["public"]["Tables"]["tasks"]["Row"];
+export type Boards = Database["public"]["Tables"]["board"]["Row"] & { tasks: Task[] };
+
+// export type Boards = {
+//   id: string;
+//   title: string;
+//   tasks: Task[];
+// };
 
 export type BoardAction =
   | { type: "SET_BOARDS"; payload: Boards[] }

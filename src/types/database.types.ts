@@ -14,7 +14,7 @@ export type Database = {
   }
   public: {
     Tables: {
-      Board: {
+      board: {
         Row: {
           created_at: string
           id: string
@@ -33,13 +33,13 @@ export type Database = {
         }
         Relationships: []
       }
-      Tasks: {
+      tasks: {
         Row: {
           boardId: string
           created_at: string
           deadline: string
           description: string
-          id: number
+          id: string
           status: string
           title: string
           userName: string | null
@@ -50,7 +50,7 @@ export type Database = {
           created_at?: string
           deadline: string
           description: string
-          id?: number
+          id?: string
           status?: string
           title: string
           userName?: string | null
@@ -60,7 +60,7 @@ export type Database = {
           created_at?: string
           deadline?: string
           description?: string
-          id?: number
+          id?: string
           status?: string
           title?: string
           userName?: string | null
@@ -70,7 +70,7 @@ export type Database = {
             foreignKeyName: "Tasks_boardId_fkey"
             columns: ["boardId"]
             isOneToOne: false
-            referencedRelation: "Board"
+            referencedRelation: "board"
             referencedColumns: ["id"]
           },
         ]
