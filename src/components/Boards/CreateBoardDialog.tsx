@@ -34,7 +34,7 @@ function CreateBoardDialog() {
       setOpen(false);
       return;
     } else {
-      const newBoard = { id: `board-${uuidv4()}`, title: trimmedBoardName, tasks: [] };
+      const newBoard = { id: uuidv4(), title: trimmedBoardName, tasks: [] };
       showToast("success", `Board "${newBoard.title}" wurde erfolgreich erstellt`);
       setBoards({ type: "ADD_BOARD", payload: newBoard });
       handleOpenChange(false);

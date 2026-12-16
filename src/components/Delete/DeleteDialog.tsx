@@ -12,16 +12,16 @@ function DeleteDialog({ id, deleteText, taskTitle }: { id: string; deleteText: s
   const [open, setOpen] = useState(false);
 
   function handleDeleteTask(id: string) {
-    if (id.startsWith("board")) {
-      const deletedBoard = boards.find((board) => id === board.id);
+    const deletedBoard = boards.find((board) => id === board.id);
 
-      if (deletedBoard) {
-        setBoards({ type: "REMOVE_BOARD", payload: id });
-        showToast("error", `Board "${deletedBoard.title}" wurde gelöscht`);
-      }
+    if (deletedBoard) {
+      setBoards({ type: "REMOVE_BOARD", payload: id });
+      showToast("error", `Board "${deletedBoard.title}" wurde gelöscht`);
+      console.log("Board deleted with id:", id);
     } else {
       setBoards({ type: "REMOVE_TASK", payload: id });
       showToast("error", `Task "${taskTitle}" wurde gelöscht`);
+      console.log("Task deleted with id:", id);
     }
   }
   return (

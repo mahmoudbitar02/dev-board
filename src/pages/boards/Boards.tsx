@@ -1,11 +1,28 @@
 // import { useParams } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
 
 import { useBoardContext } from "@/context/BoardContext";
 import CreateBoardDialog from "@/components/Boards/CreateBoardDialog";
 import DeleteDialog from "@/components/Delete/DeleteDialog";
+import { supabase } from "@/lib/db";
+import type { Database } from "@/types/database.types";
 
 function Boards() {
+  type Board = Database["public"]["Tables"]["Board"]["Row"];
+  async function fetchBoards(): Promise<Board[]> {
+    const { data, error } = await supabase.from("Board").select("*");
+    if (error) {
+      console.error("Error fetching boards:", error);
+      return [];
+    }
+    console.log("Fetched boards:", data);
+    return data;
+  }
+  useEffect(() => {
+    fetchBoards();
+  }, []);
+
   const { boards } = useBoardContext();
 
   return (
