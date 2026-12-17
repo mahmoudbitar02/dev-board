@@ -8,13 +8,14 @@ import { Plus } from "lucide-react";
 import InputButton from "@/components/InputButton/InputButton";
 import { useState } from "react";
 
-import { v4 as uuidv4 } from "uuid";
 import { showToast } from "@/Utils/utils";
+import { createBoard } from "@/lib/api";
 
 function CreateBoardDialog() {
   const { boards, setBoards } = useBoardContext();
   const [boardName, setBoardName] = useState("");
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
@@ -23,25 +24,39 @@ function CreateBoardDialog() {
     }
   };
 
-  function handleCreateBoard() {
+  async function handleCreateBoard() {
     const trimmedBoardName = boardName.trim();
     if (!trimmedBoardName) return;
+    setLoading(true);
 
-    const boardExists = boards.some((board) => board.title.toLocaleLowerCase() === trimmedBoardName.toLocaleLowerCase());
+    try {
+      const boardExists = boards.some((board) => board.title.toLocaleLowerCase() === trimmedBoardName.toLocaleLowerCase());
 
-    if (boardExists) {
-      showToast("error", "Ein Board mit diesem Namen existiert bereits");
-      setOpen(false);
-      return;
-    } else {
-      const newBoard = { id: uuidv4(), created_at: new Date().toISOString(), title: trimmedBoardName, tasks: [] };
-      showToast("success", `Board "${newBoard.title}" wurde erfolgreich erstellt`);
-      setBoards({ type: "ADD_BOARD", payload: newBoard });
-      handleOpenChange(false);
+      if (boardExists) {
+        showToast("error", "Ein Board mit diesem Namen existiert bereits");
+        setOpen(false);
+
+        return;
+      } else {
+        const newBoard = await createBoard(trimmedBoardName);
+        showToast("success", `Board "${newBoard.title}" wurde erfolgreich erstellt`);
+        setBoards({ type: "ADD_BOARD", payload: newBoard });
+        handleOpenChange(false);
+      }
+    } catch (error) {
+      showToast("error", "Fehler beim Erstellen des Boards");
+    } finally {
+      setLoading(false);
     }
   }
+
   return (
     <div>
+      {loading && (
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/30">
+          <p className="rounded-lg bg-white px-8 py-4 text-3xl">Board wird erstellt.</p>
+        </div>
+      )}
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogTrigger
           render={
@@ -69,7 +84,13 @@ function CreateBoardDialog() {
             />
 
             <div className="mt-4">
-              <MyButton onSave={handleCreateBoard} value={boardName} buttonText="Erstellen" variant="default" disabled={!boardName.trim()} />
+              <MyButton
+                onSave={handleCreateBoard}
+                value={boardName}
+                buttonText="Erstellen"
+                variant="default"
+                disabled={!boardName.trim() || loading}
+              />
             </div>
           </div>
         </DialogContent>
