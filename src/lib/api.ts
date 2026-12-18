@@ -19,3 +19,11 @@ export async function createBoard(title: string): Promise<Boards> {
   }
   return data;
 }
+
+export async function deleteBoard(boardId: string): Promise<void> {
+  const { error } = await supabase.from("board").delete().eq("id", boardId);
+
+  if (error) {
+    throw error;
+  }
+}

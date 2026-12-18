@@ -6,22 +6,29 @@ import { useBoardContext } from "@/context/BoardContext";
 import MyButton from "../MyButton/MyButton";
 
 import { showToast } from "@/Utils/utils";
+import { deleteBoard } from "@/lib/api";
 
 function DeleteDialog({ id, deleteText, taskTitle }: { id: string; deleteText: string; taskTitle?: string }) {
   const { boards, setBoards } = useBoardContext();
   const [open, setOpen] = useState(false);
 
-  function handleDeleteTask(id: string) {
+  async function handleDelete(id: string) {
     const deletedBoard = boards.find((board) => id === board.id);
 
-    if (deletedBoard) {
-      setBoards({ type: "REMOVE_BOARD", payload: id });
-      showToast("error", `Board "${deletedBoard.title}" wurde gelöscht`);
-      console.log("Board deleted with id:", id);
-    } else {
-      setBoards({ type: "REMOVE_TASK", payload: id });
-      showToast("error", `Task "${taskTitle}" wurde gelöscht`);
-      console.log("Task deleted with id:", id);
+    try {
+      if (deletedBoard) {
+        await deleteBoard(id);
+        setBoards({ type: "REMOVE_BOARD", payload: id });
+        showToast("error", `Board "${deletedBoard.title}" wurde gelöscht`);
+        console.log("Board deleted with id:", id);
+      } else {
+        setBoards({ type: "REMOVE_TASK", payload: id });
+        showToast("error", `Task "${taskTitle}" wurde gelöscht// `);
+      }
+    } catch (error) {
+      showToast("error", `board "${deletedBoard?.title}" konnte nicht gelöscht werden, versuche später nochmal`);
+
+      setOpen(false);
     }
   }
   return (
@@ -42,7 +49,7 @@ function DeleteDialog({ id, deleteText, taskTitle }: { id: string; deleteText: s
             <PopoverDescription className="flex gap-2">
               <MyButton
                 onSave={() => {
-                  handleDeleteTask(id);
+                  handleDelete(id);
                 }}
                 value=""
                 buttonText="Löschen"
