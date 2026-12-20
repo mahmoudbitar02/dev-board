@@ -13,6 +13,7 @@ export type TaskStatus = "todo" | "in-progress" | "done";
 
 export type Task = Database["public"]["Tables"]["tasks"]["Row"];
 export type Boards = Database["public"]["Tables"]["board"]["Row"] & { tasks: Task[] };
+export type UpdateBoard = Database["public"]["Tables"]["board"]["Update"] & { tasks: Task[] };
 
 // export type Boards = {
 //   id: string;

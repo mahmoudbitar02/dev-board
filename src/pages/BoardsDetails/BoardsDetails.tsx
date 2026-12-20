@@ -6,6 +6,7 @@ import Tasks from "@/components/Tasks/Tasks";
 import { useState } from "react";
 import InputButton from "@/components/InputButton/InputButton";
 import { showToast } from "@/Utils/utils";
+import { updateBoardTitle } from "@/lib/api";
 
 function BoardsDetails() {
   const { id } = useParams();
@@ -23,24 +24,27 @@ function BoardsDetails() {
     setEditBoard(true);
   }
 
-  function saveBoardName() {
+  async function saveBoardName() {
     const trimmedName = boardName.trim();
     if (!trimmedName || !currentBoard) return;
-
     const boardExists = boards.some(
       (board) => board.id !== currentBoard.id && board.title.trim().toLocaleLowerCase() === trimmedName.toLocaleLowerCase(),
     );
 
     if (boardExists) {
       showToast("error", "Board name ist bereits vergeben");
-
       return;
     }
-    const updatedBoard = { ...currentBoard, title: trimmedName };
 
-    setBoards({ type: "UPDATE_BOARD", payload: updatedBoard });
-    setEditBoard(false);
-    showToast("success", `Board Name wurde erfolgreich geändert`);
+    try {
+      const updatedBoard = await updateBoardTitle(currentBoard.id, trimmedName);
+
+      setBoards({ type: "UPDATE_BOARD", payload: updatedBoard });
+      setEditBoard(false);
+      showToast("success", `Board Name wurde erfolgreich geändert`);
+    } catch (error) {
+      showToast("error", "Fehler beim Updaten des Boards versuche später nochmal");
+    }
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
