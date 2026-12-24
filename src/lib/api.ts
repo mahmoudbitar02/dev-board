@@ -1,4 +1,4 @@
-import type { Boards, CreateTask, Task } from "@/types/Types";
+import type { Boards, CreateTaskType, Task, UpdateTask } from "@/types/Types";
 import { supabase } from "./db";
 
 export async function fetchBoards(): Promise<Boards[]> {
@@ -36,10 +36,19 @@ export async function updateBoardTitle(boardId: string, boardTitle: string): Pro
   return data;
 }
 
-export async function createTask(task: CreateTask): Promise<Task> {
+export async function createTask(task: CreateTaskType): Promise<Task> {
   const { data, error } = await supabase.from("tasks").insert(task).select("*").single();
   if (error) {
     throw error;
   }
+  return data;
+}
+
+export async function updateTask(taskId: string, changes: UpdateTask): Promise<Task> {
+  const { data, error } = await supabase.from("tasks").update(changes).eq("id", taskId).select("*").single();
+  if (error) {
+    throw error;
+  }
+
   return data;
 }

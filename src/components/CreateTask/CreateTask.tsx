@@ -5,9 +5,9 @@ import { Label } from "@/components/ui/label";
 import InputButton from "../InputButton/InputButton";
 import { useUsernameContext } from "@/context/UserContext";
 import MyButton from "../MyButton/MyButton";
-import type { CreateTask, Task, TaskForm } from "@/types/Types";
+import type { Task, TaskForm } from "@/types/Types";
 import { useEffect, useState } from "react";
-import { v4 as uuidv4 } from "uuid";
+
 import { Button } from "@/components/ui/button";
 import { useBoardContext } from "@/context/BoardContext";
 import { showToast } from "@/Utils/utils";
@@ -17,7 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 import { format } from "date-fns";
 import { de } from "react-day-picker/locale";
-import { createTask } from "@/lib/api";
+import { createTask, updateTask } from "@/lib/api";
 
 const initialTaskState: TaskForm = {
   title: "",
@@ -76,9 +76,24 @@ function CreateTask({ column, taskEdit, task }: { column?: { id: string; title: 
       }
     } else {
       if (!task) return;
-      const updatedTasks = currentBoard.tasks.map((t) => (t.id === task.id ? { ...taskData } : t));
-      setBoards({ type: "UPDATE_BOARD", payload: { ...currentBoard, tasks: updatedTasks } });
-      showToast("success", `Task "${taskData.title}" wurde aktualisiert`);
+      setLoading(true);
+      try {
+        const updated = await updateTask(task.id, {
+          title: taskData.title,
+          description: taskData.description,
+          userName: taskData.userName,
+          deadline: taskData.deadline,
+        });
+
+        setBoards({ type: "UPDATE_TASK", payload: updated });
+        showToast("success", `Task "${taskData.title}" wurde aktualisiert`);
+        setOpen(false);
+      } catch (error) {
+        showToast("error", "Task konnte nicht geupdated, versuche später nochmal");
+      }
+      {
+        setLoading(false);
+      }
     }
   }
 

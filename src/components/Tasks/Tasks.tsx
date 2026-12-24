@@ -1,10 +1,12 @@
-import type { Boards, Columns } from "@/types/Types";
+import type { Boards, Columns, Task } from "@/types/Types";
 import CreateTask from "../CreateTask/CreateTask";
 import Draggable from "../Draggable/Draggable";
 import { DragDropProvider } from "@dnd-kit/react";
 import Droppable from "../Droppable/Droppable";
 import { useBoardContext } from "@/context/BoardContext";
 import { useState } from "react";
+import { updateTask } from "@/lib/api";
+import { showToast } from "@/Utils/utils";
 
 const COLUMNS: Columns[] = [
   { id: "todo", title: "Todo" },
@@ -25,25 +27,37 @@ function Tasks({ currentBoard }: TasksProps) {
         onDragStart={() => {
           setIsDragging(true);
         }}
-        onDragEnd={(event) => {
+        onDragEnd={async (event) => {
           setIsDragging(false);
           if (event.canceled || !event.operation.target) return;
           const { source, target } = event.operation;
 
-          const taskId = source?.id;
-          const newStatus = target.id as "todo" | "in-progress" | "done";
-          const taskExists = currentBoard.tasks.some((task) => task.id === taskId);
-          if (!taskExists) return;
+          const taskId = String(source?.id);
+          const newStatus = target.id as Task["status"];
+          const currentTask = currentBoard.tasks.find((task) => task.id === taskId);
 
-          const updatedTask = currentBoard.tasks.map((task) => (task.id === taskId ? { ...task, status: newStatus } : task));
+          if (!currentTask || currentTask.status === newStatus) return;
 
           setBoards({
-            type: "UPDATE_BOARD",
-            payload: {
-              ...currentBoard,
-              tasks: updatedTask,
-            },
+            type: "UPDATE_TASK",
+            payload: { ...currentTask, status: newStatus },
           });
+
+          try {
+            const updatedStatus = await updateTask(taskId, {
+              status: newStatus,
+            });
+            setBoards({
+              type: "UPDATE_TASK",
+              payload: updatedStatus,
+            });
+          } catch (error) {
+            setBoards({
+              type: "UPDATE_TASK",
+              payload: currentTask,
+            });
+            showToast("error", "Task konnte nicht verschoben werden");
+          }
         }}
       >
         {COLUMNS.map((column) => {

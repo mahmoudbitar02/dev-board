@@ -12,8 +12,9 @@ export type TaskStatus = "todo" | "in-progress" | "done";
 // };
 
 export type Task = Database["public"]["Tables"]["tasks"]["Row"];
-export type CreateTask = Database["public"]["Tables"]["tasks"]["Insert"];
-export type TaskForm = Omit<CreateTask, "boardId">;
+export type CreateTaskType = Database["public"]["Tables"]["tasks"]["Insert"];
+export type TaskForm = Omit<CreateTaskType, "boardId">;
+export type UpdateTask = Database["public"]["Tables"]["tasks"]["Update"];
 
 export type Boards = Database["public"]["Tables"]["board"]["Row"] & { tasks: Task[] };
 export type UpdateBoard = Database["public"]["Tables"]["board"]["Update"] & { tasks: Task[] };
@@ -30,6 +31,7 @@ export type BoardAction =
   | { type: "REMOVE_BOARD"; payload: string }
   | { type: "UPDATE_BOARD"; payload: Boards | undefined }
   | { type: "REMOVE_TASK"; payload: string }
-  | { type: "ADD_TASK"; payload: CreateTask };
+  | { type: "ADD_TASK"; payload: Task }
+  | { type: "UPDATE_TASK"; payload: Task };
 
 export type Columns = { id: string; title: string };
