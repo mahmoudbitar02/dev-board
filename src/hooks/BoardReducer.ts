@@ -13,6 +13,9 @@ export function boardReducer(state: Boards[], action: BoardAction) {
 
     case "REMOVE_TASK":
       return state.map((board) => ({ ...board, tasks: board.tasks ? board.tasks.filter((task) => task.id !== action.payload) : [] }));
+
+    case "ADD_TASK":
+      return state.map((board) => (board.id === action.payload.boardId ? { ...board, tasks: [...board.tasks, action.payload] } : board));
     default:
       return state;
   }

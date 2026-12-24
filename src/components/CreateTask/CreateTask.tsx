@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import InputButton from "../InputButton/InputButton";
 import { useUsernameContext } from "@/context/UserContext";
 import MyButton from "../MyButton/MyButton";
-import type { Task } from "@/types/Types";
+import type { CreateTask, Task, TaskForm } from "@/types/Types";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { Button } from "@/components/ui/button";
@@ -17,12 +17,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 import { format } from "date-fns";
 import { de } from "react-day-picker/locale";
+import { createTask } from "@/lib/api";
 
-const initialTaskState: Task = {
-  id: "",
+const initialTaskState: TaskForm = {
   title: "",
   description: "",
-  userName: "",
+  userName: "niemand",
   status: "todo",
   deadline: "",
 };
@@ -31,9 +31,11 @@ function CreateTask({ column, taskEdit, task }: { column?: { id: string; title: 
   const { id } = useParams();
   const { boards, setBoards } = useBoardContext();
   const { username } = useUsernameContext();
-  const [taskData, setTaskData] = useState<Task>(initialTaskState);
+  const [taskData, setTaskData] = useState<TaskForm>(initialTaskState);
   const [open, setOpen] = useState(false);
   const currentBoard = boards.find((board) => board.id === id);
+
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -49,29 +51,37 @@ function CreateTask({ column, taskEdit, task }: { column?: { id: string; title: 
     setTaskData((prev) => ({ ...prev, [field]: value }));
   }
 
-  function handleSaveTask() {
+  async function handleSaveTask() {
     if (!currentBoard) return;
 
     if (!taskEdit) {
       if (!column) return;
-      const newTask: Task = {
-        ...taskData,
-        id: uuidv4(),
-        status: column.id.toLowerCase() as "todo" | "in-progress" | "done",
-      };
+      setLoading(true);
 
-      setBoards({ type: "UPDATE_BOARD", payload: { ...currentBoard, tasks: [...currentBoard.tasks, newTask] } });
-      setTaskData(initialTaskState);
+      try {
+        const createdTask = await createTask({
+          ...taskData,
+          boardId: currentBoard.id,
 
-      showToast("success", `Task "${newTask.title}" wurde erfolgreich erstellt`);
+          status: column.id.toLowerCase() as "todo" | "in-progress" | "done",
+        });
+        setBoards({ type: "ADD_TASK", payload: createdTask });
+        setTaskData(initialTaskState);
+        showToast("success", `Task "${createdTask.title}" wurde erfolgreich erstellt`);
+        setOpen(false);
+      } catch (error) {
+        showToast("error", "task konnte nicht erstellt werden");
+      } finally {
+        setLoading(false);
+      }
     } else {
       if (!task) return;
       const updatedTasks = currentBoard.tasks.map((t) => (t.id === task.id ? { ...taskData } : t));
       setBoards({ type: "UPDATE_BOARD", payload: { ...currentBoard, tasks: updatedTasks } });
       showToast("success", `Task "${taskData.title}" wurde aktualisiert`);
     }
-    setOpen(false);
   }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
@@ -182,7 +192,7 @@ function CreateTask({ column, taskEdit, task }: { column?: { id: string; title: 
           <MyButton
             onSave={handleSaveTask}
             value=""
-            disabled={!taskData.title.trim() || !taskData.description.trim() || !taskData.deadline}
+            disabled={!taskData.title.trim() || !taskData.description.trim() || !taskData.deadline || loading}
             buttonText={taskEdit ? "Speichern" : "Erstellen"}
             variant="default"
           />

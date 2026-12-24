@@ -40,20 +40,20 @@ export type Database = {
           deadline: string
           description: string
           id: string
-          status: string
+          status: Database["public"]["Enums"]["task_status"]
           title: string
-          userName: string | null
+          userName: string
         }
         ComputedFields: never
         Insert: {
-          boardId?: string
+          boardId: string
           created_at?: string
           deadline: string
           description: string
           id?: string
-          status?: string
+          status?: Database["public"]["Enums"]["task_status"]
           title: string
-          userName?: string | null
+          userName?: string
         }
         Update: {
           boardId?: string
@@ -61,9 +61,9 @@ export type Database = {
           deadline?: string
           description?: string
           id?: string
-          status?: string
+          status?: Database["public"]["Enums"]["task_status"]
           title?: string
-          userName?: string | null
+          userName?: string
         }
         Relationships: [
           {
@@ -83,7 +83,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      task_status: "todo" | "in-progress" | "done"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -210,6 +210,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      task_status: ["todo", "in-progress", "done"],
+    },
   },
 } as const
