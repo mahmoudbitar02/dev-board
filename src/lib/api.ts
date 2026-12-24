@@ -52,3 +52,10 @@ export async function updateTask(taskId: string, changes: UpdateTask): Promise<T
 
   return data;
 }
+
+export async function deleteTask(taskId: string): Promise<void> {
+  const { error } = await supabase.from("tasks").delete().eq("id", taskId);
+  if (error) {
+    throw error;
+  }
+}

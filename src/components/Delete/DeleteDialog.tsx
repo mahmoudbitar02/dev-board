@@ -6,7 +6,7 @@ import { useBoardContext } from "@/context/BoardContext";
 import MyButton from "../MyButton/MyButton";
 
 import { showToast } from "@/Utils/utils";
-import { deleteBoard } from "@/lib/api";
+import { deleteBoard, deleteTask } from "@/lib/api";
 
 function DeleteDialog({ id, deleteText, taskTitle }: { id: string; deleteText: string; taskTitle?: string }) {
   const { boards, setBoards } = useBoardContext();
@@ -15,19 +15,24 @@ function DeleteDialog({ id, deleteText, taskTitle }: { id: string; deleteText: s
   async function handleDelete(id: string) {
     const deletedBoard = boards.find((board) => id === board.id);
 
-    try {
-      if (deletedBoard) {
+    if (deletedBoard) {
+      try {
         await deleteBoard(id);
         setBoards({ type: "REMOVE_BOARD", payload: id });
         showToast("error", `Board "${deletedBoard.title}" wurde gelöscht`);
-        console.log("Board deleted with id:", id);
-      } else {
-        setBoards({ type: "REMOVE_TASK", payload: id });
-        showToast("error", `Task "${taskTitle}" wurde gelöscht// `);
+      } catch {
+        showToast("error", `Board "${deletedBoard.title}" konnte nicht gelöscht werden, versuche später nochmal`);
+        setOpen(false);
       }
-    } catch (error) {
-      showToast("error", `board "${deletedBoard?.title}" konnte nicht gelöscht werden, versuche später nochmal`);
+      return;
+    }
 
+    try {
+      await deleteTask(id);
+      setBoards({ type: "REMOVE_TASK", payload: id });
+      showToast("error", `Task "${taskTitle}" wurde gelöscht`);
+    } catch {
+      showToast("error", `Task "${taskTitle}" konnte nicht gelöscht werden, versuche später nochmal`);
       setOpen(false);
     }
   }
