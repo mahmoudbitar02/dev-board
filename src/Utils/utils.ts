@@ -16,5 +16,5 @@ export function isPastDate(dateString: string): boolean {
   const deadLine = new Date(dateString);
   deadLine.setHours(0, 0, 0, 0);
 
-  return deadLine.getDate() < today.getDate();
+  return deadLine < today;
 }

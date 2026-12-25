@@ -3,8 +3,10 @@ import { useState } from "react";
 import InputButton from "@/components/InputButton/InputButton";
 import MyButton from "@/components/MyButton/MyButton";
 import { showToast } from "@/Utils/utils";
+import { useNavigate } from "react-router-dom";
 
 function Profile() {
+  const navigate = useNavigate();
   const { username, setUsername } = useUsernameContext();
   const [inputUsername, setInputUsername] = useState(username);
 
@@ -18,6 +20,7 @@ function Profile() {
     setIsSaved(true);
     setTimeout(() => {
       setIsSaved(false);
+      navigate("/boards");
     }, 2000);
   }
 
