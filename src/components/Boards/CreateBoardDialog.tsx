@@ -10,6 +10,7 @@ import { useState } from "react";
 
 import { showToast } from "@/Utils/utils";
 import { createBoard } from "@/lib/api";
+import Loading from "../Loading/Loading";
 
 function CreateBoardDialog() {
   const { boards, setBoards } = useBoardContext();
@@ -52,11 +53,7 @@ function CreateBoardDialog() {
 
   return (
     <div>
-      {loading && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/30">
-          <p className="rounded-lg bg-white px-8 py-4 text-3xl">Board wird erstellt.</p>
-        </div>
-      )}
+      {loading && <Loading text={`Board ${boardName} wird erstellt`} />}
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogTrigger
           render={

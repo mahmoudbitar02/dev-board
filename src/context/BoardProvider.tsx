@@ -3,7 +3,8 @@ import { boardContext } from "./BoardContext";
 import { boardReducer } from "@/hooks/BoardReducer";
 import { fetchBoards } from "@/lib/api";
 import { showToast } from "@/Utils/utils";
-import { Button } from "@/components/ui/button";
+import Loading from "@/components/Loading/Loading";
+import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 
 export function BoardProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
@@ -30,18 +31,11 @@ export function BoardProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (loading) {
-    return <div className="text-center mt-15 text-3xl">Loading...</div>;
+    return <Loading />;
   }
 
   if (error) {
-    return (
-      <div className="text-red-500 text-center mt-15 text-3xl">
-        <div>{error}</div>
-        <Button className="mt-5 hover:cursor-pointer" variant="outline" onClick={fetchBoardsFromDB}>
-          Erneut versuchen
-        </Button>
-      </div>
-    );
+    return <ErrorMessage message={error} onRetry={fetchBoardsFromDB} />;
   }
 
   return <boardContext.Provider value={{ boards, setBoards }}>{children}</boardContext.Provider>;

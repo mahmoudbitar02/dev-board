@@ -98,86 +98,87 @@ function CreateTask({ column, taskEdit, task }: { column?: { id: string; title: 
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <button className=" ">
-            {!taskEdit ? (
-              <div className="hover:bg-primary-hover p-2 hover:cursor-pointer rounded-lg">
-                <Plus className="w-4 h-4" />
-              </div>
-            ) : (
-              <span className="hover:underline hover:cursor-pointer font-medium">{task?.title}</span>
-            )}
-          </button>
-        }
-      ></DialogTrigger>
-      <DialogContent className="w-full max-w-lg! px-6 py-10 ">
-        <DialogHeader>
-          <DialogTitle>Neue Task erstellen</DialogTitle>
-          <DialogDescription>Fill out the details for your new task.</DialogDescription>
-        </DialogHeader>
-        <FieldGroup>
-          <Field>
-            <Label htmlFor="title">Title</Label>
-            <InputButton id="title" value={taskData.title} setValue={(value) => handleChange("title", value)} placeholder="Task title" />
-          </Field>
-          <Field>
-            <Label htmlFor="beschreibung">Beschreibung</Label>
-            <InputButton
-              textarea
-              id="beschreibung"
-              value={taskData.description}
-              setValue={(value) => handleChange("description", value)}
-              placeholder="Was soll erledigt werden?"
-              maxLength={150}
-            />
-          </Field>
-          <Field>
-            <Label htmlFor="userName">User</Label>
-
-            <Select id="userName" onValueChange={(value) => handleChange("userName", String(value))} value={taskData.userName}>
-              <SelectTrigger className="w-full py-5 mt-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="niemand">Niemand</SelectItem>
-                  <SelectItem value={username}>{username}</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-
-          <Field>
-            <Label htmlFor="deadline">Deadline</Label>
-
-            <Popover>
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant={"outline"}
-                    data-empty={!taskData.deadline}
-                    className="w-full justify-between text-left font-normal data-[empty=true]:text-muted-foreground py-5 mt-1"
-                  >
-                    {taskData.deadline ? format(taskData.deadline, "dd.MM.yyyy") : <span>Pick a date</span>}
-                    <ChevronDownIcon data-icon="inline-end" />
-                  </Button>
-                }
+    <>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger
+          render={
+            <button className=" ">
+              {!taskEdit ? (
+                <div className="hover:bg-primary-hover p-2 hover:cursor-pointer rounded-lg">
+                  <Plus className="w-4 h-4" />
+                </div>
+              ) : (
+                <span className="hover:underline hover:cursor-pointer font-medium">{task?.title}</span>
+              )}
+            </button>
+          }
+        ></DialogTrigger>
+        <DialogContent className="w-full max-w-lg! px-6 py-10 ">
+          <DialogHeader>
+            <DialogTitle>Neue Task erstellen</DialogTitle>
+            <DialogDescription>Fill out the details for your new task.</DialogDescription>
+          </DialogHeader>
+          <FieldGroup>
+            <Field>
+              <Label htmlFor="title">Title</Label>
+              <InputButton id="title" value={taskData.title} setValue={(value) => handleChange("title", value)} placeholder="Task title" />
+            </Field>
+            <Field>
+              <Label htmlFor="beschreibung">Beschreibung</Label>
+              <InputButton
+                textarea
+                id="beschreibung"
+                value={taskData.description}
+                setValue={(value) => handleChange("description", value)}
+                placeholder="Was soll erledigt werden?"
+                maxLength={150}
               />
-              <PopoverContent className="w-auto p-0 " align="start">
-                <Calendar
-                  mode="single"
-                  selected={taskData.deadline ? new Date(taskData.deadline) : undefined}
-                  onSelect={(value) => handleChange("deadline", value ? value.toISOString() : "")}
-                  defaultMonth={taskData.deadline ? new Date(taskData.deadline) : undefined}
-                  locale={de}
-                />
-              </PopoverContent>
-            </Popover>
-          </Field>
+            </Field>
+            <Field>
+              <Label htmlFor="userName">User</Label>
 
-          {/* <Field>
+              <Select id="userName" onValueChange={(value) => handleChange("userName", String(value))} value={taskData.userName}>
+                <SelectTrigger className="w-full py-5 mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="niemand">Niemand</SelectItem>
+                    <SelectItem value={username}>{username}</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+
+            <Field>
+              <Label htmlFor="deadline">Deadline</Label>
+
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      variant={"outline"}
+                      data-empty={!taskData.deadline}
+                      className="w-full justify-between text-left font-normal data-[empty=true]:text-muted-foreground py-5 mt-1"
+                    >
+                      {taskData.deadline ? format(taskData.deadline, "dd.MM.yyyy") : <span>Pick a date</span>}
+                      <ChevronDownIcon data-icon="inline-end" />
+                    </Button>
+                  }
+                />
+                <PopoverContent className="w-auto p-0 " align="start">
+                  <Calendar
+                    mode="single"
+                    selected={taskData.deadline ? new Date(taskData.deadline) : undefined}
+                    onSelect={(value) => handleChange("deadline", value ? value.toISOString() : "")}
+                    defaultMonth={taskData.deadline ? new Date(taskData.deadline) : undefined}
+                    locale={de}
+                  />
+                </PopoverContent>
+              </Popover>
+            </Field>
+
+            {/* <Field>
             <Label htmlFor="deadline">Deadline</Label>
             <InputButton
               type="date"
@@ -187,33 +188,34 @@ function CreateTask({ column, taskEdit, task }: { column?: { id: string; title: 
               placeholder="Wann soll es erledigt werden?"
             />
           </Field> */}
-        </FieldGroup>
+          </FieldGroup>
 
-        <div className="flex justify-end gap-2">
-          <DialogClose
-            render={
-              <Button
-                className=" text-black hover:cursor-pointer p-5"
-                value=""
-                onClick={() => {
-                  setTaskData(initialTaskState);
-                }}
-                variant="outline"
-              >
-                Abbrechen
-              </Button>
-            }
-          />
-          <MyButton
-            onSave={handleSaveTask}
-            value=""
-            disabled={!taskData.title.trim() || !taskData.description.trim() || !taskData.deadline || loading}
-            buttonText={taskEdit ? "Speichern" : "Erstellen"}
-            variant="default"
-          />
-        </div>
-      </DialogContent>
-    </Dialog>
+          <div className="flex justify-end gap-2">
+            <DialogClose
+              render={
+                <Button
+                  className=" text-black hover:cursor-pointer p-5"
+                  value=""
+                  onClick={() => {
+                    setTaskData(initialTaskState);
+                  }}
+                  variant="outline"
+                >
+                  Abbrechen
+                </Button>
+              }
+            />
+            <MyButton
+              onSave={handleSaveTask}
+              value=""
+              disabled={!taskData.title.trim() || !taskData.description.trim() || !taskData.deadline || loading}
+              buttonText={taskEdit ? "Speichern" : "Erstellen"}
+              variant="default"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
